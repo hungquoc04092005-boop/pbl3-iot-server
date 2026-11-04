@@ -49,7 +49,7 @@
   .mcard .tag{font-size:12px;font-weight:600;color:var(--ok);}
   .mcard.none .val,.mcard.none .tag{color:var(--muted);}
 
-  /* Bảng (nằm trên đồ thị, cuộn bên trong) */
+  /* Bảng */
   .tbl-scroll{overflow:auto;max-height:340px;border-radius:12px;background:var(--card);margin-bottom:16px;border:1px solid var(--card2);}
   table{width:100%;border-collapse:collapse;background:var(--card);}
   th,td{padding:10px 12px;text-align:left;font-size:13px;border-bottom:1px solid #1f2937;white-space:nowrap;}
@@ -94,7 +94,7 @@
   <div id="assessBox" class="assess" style="display:none;"></div>
   <div class="cards" id="cards" style="display:none;"></div>
 
-  <!-- BẢNG (đã chuyển lên trên đồ thị) -->
+  <!-- BẢNG -->
   <div class="tbl-scroll" id="tblWrap">
     <table id="logTable">
       <thead>
@@ -125,12 +125,11 @@
   </div>
 
   <div class="note">
-    <b>Ngưỡng tham chiếu (người lớn, lúc nghỉ):</b>
-    Nhịp tim 60–100 bpm · SpO2 ≥ 95% (90–94%: thấp, &lt; 90%: nguy hiểm) ·
-    Nhiệt độ cơ thể 36.1–37.2 °C (37.3–38: sốt nhẹ, &gt; 38: sốt, &lt; 36.1: thấp) ·
-    Nhiệt độ phòng 20–30 °C · Độ ẩm 40–70%.
+    <b>Ngưỡng tham chiếu cấu hình:</b>
+    Nhịp tim 60–120 bpm · SpO2 ≥ 92% ·
+    Nhiệt độ cơ thể 34.0–37.5 °C ·
+    Nhiệt độ phòng 20–32 °C · Độ ẩm 30–80%.
     Giá trị 0 của nhịp tim/SpO2/nhiệt độ cơ thể được hiểu là chưa có tín hiệu đo.
-    Chỉ mang tính tham khảo, không thay thế chẩn đoán của bác sĩ.
   </div>
 </div>
 
@@ -145,55 +144,51 @@
   const RULES = {
     heartRate(v){
       if (v == null || v === 0) return {level:'none', text:'Chưa có tín hiệu'};
-      if (v < 50)   return {level:'bad', severe:true, text:'Nhịp tim rất chậm'};
       if (v < 60)   return {level:'bad', text:'Nhịp tim chậm'};
-      if (v <= 100) return {level:'ok',  text:'Bình thường'};
-      if (v <= 120) return {level:'bad', text:'Nhịp tim nhanh'};
-      return {level:'bad', severe:true, text:'Nhịp tim rất nhanh'};
+      if (v <= 120) return {level:'ok',  text:'Bình thường'};
+      return {level:'bad', severe:true, text:'Nhịp tim nhanh'};
     },
     spo2(v){
       if (v == null || v === 0) return {level:'none', text:'Chưa có tín hiệu'};
-      if (v >= 95) return {level:'ok', text:'Bình thường'};
-      if (v >= 90) return {level:'bad', text:'SpO2 thấp'};
-      return {level:'bad', severe:true, text:'SpO2 nguy hiểm (thiếu oxy)'};
+      if (v >= 92) return {level:'ok', text:'Bình thường'};
+      if (v >= 88) return {level:'bad', text:'SpO2 thấp'};
+      return {level:'bad', severe:true, text:'SpO2 nguy hiểm'};
     },
     bodyTemp(v){
       if (v == null || v === 0) return {level:'none', text:'Chưa có tín hiệu'};
-      if (v < 35)    return {level:'bad', severe:true, text:'Hạ thân nhiệt nặng'};
-      if (v < 36.1)  return {level:'bad', text:'Nhiệt độ cơ thể thấp'};
-      if (v <= 37.2) return {level:'ok',  text:'Bình thường'};
-      if (v <= 38)   return {level:'bad', text:'Sốt nhẹ'};
-      if (v <= 39)   return {level:'bad', text:'Sốt'};
+      if (v < 34.0) return {level:'bad', severe:true, text:'Nhiệt độ cơ thể thấp'};
+      if (v <= 37.5) return {level:'ok',  text:'Bình thường'};
+      if (v <= 38.5) return {level:'bad', text:'Sốt nhẹ'};
       return {level:'bad', severe:true, text:'Sốt cao'};
     },
     roomTemp(v){
       if (v == null) return {level:'none', text:'Không có dữ liệu'};
-      if (v < 20) return {level:'bad', text:'Phòng quá lạnh'};
-      if (v > 30) return {level:'bad', text:'Phòng quá nóng'};
+      if (v < 20.0) return {level:'bad', text:'Phòng quá lạnh'};
+      if (v > 32.0) return {level:'bad', text:'Phòng quá nóng'};
       return {level:'ok', text:'Bình thường'};
     },
     humidity(v){
       if (v == null) return {level:'none', text:'Không có dữ liệu'};
-      if (v < 40) return {level:'bad', text:'Không khí quá khô'};
-      if (v > 70) return {level:'bad', text:'Độ ẩm quá cao'};
+      if (v < 30.0) return {level:'bad', text:'Phòng quá khô'};
+      if (v > 80.0) return {level:'bad', text:'Phòng quá ẩm'};
       return {level:'ok', text:'Bình thường'};
     }
   };
 
   const META = {
-    heartRate:{label:'Nhịp tim', unit:'bpm', ref:'60–100'},
-    spo2:{label:'SpO2', unit:'%', ref:'≥ 95'},
-    bodyTemp:{label:'Nhiệt độ cơ thể', unit:'°C', ref:'36.1–37.2'},
-    roomTemp:{label:'Nhiệt độ phòng', unit:'°C', ref:'20–30'},
-    humidity:{label:'Độ ẩm', unit:'%', ref:'40–70'}
+    heartRate:{label:'Nhịp tim', unit:'bpm', ref:'60–120'},
+    spo2:{label:'SpO2', unit:'%', ref:'≥ 92'},
+    bodyTemp:{label:'Nhiệt độ cơ thể', unit:'°C', ref:'34.0–37.5'},
+    roomTemp:{label:'Nhiệt độ phòng', unit:'°C', ref:'20–32'},
+    humidity:{label:'Độ ẩm', unit:'%', ref:'30–80'}
   };
 
   const CHARTS = [
-    {id:'cHR',   key:'heartRate', lo:60,   hi:100},
-    {id:'cSpO2', key:'spo2',      lo:95,   hi:100},
-    {id:'cBody', key:'bodyTemp',  lo:36.1, hi:37.2},
-    {id:'cRoom', key:'roomTemp',  lo:20,   hi:30},
-    {id:'cHum',  key:'humidity',  lo:40,   hi:70}
+    {id:'cHR',   key:'heartRate', lo:60,   hi:120},
+    {id:'cSpO2', key:'spo2',      lo:92,   hi:100},
+    {id:'cBody', key:'bodyTemp',  lo:34.0, hi:37.5},
+    {id:'cRoom', key:'roomTemp',  lo:20.0, hi:32.0},
+    {id:'cHum',  key:'humidity',  lo:30.0, hi:80.0}
   ];
 
   const num = v => (v === null || v === undefined || v === '' || isNaN(Number(v))) ? null : Number(v);
@@ -209,7 +204,7 @@
     return {res, issues, severe, allBodyNone, bad: issues.length > 0 || !!r.alert};
   }
 
-  // ===== Đồ thị (canvas, không cần thư viện) =====
+  // ===== Đồ thị =====
   function drawChart(cfg, records){
     const canvas = document.getElementById(cfg.id);
     const dpr = window.devicePixelRatio || 1;
@@ -220,7 +215,6 @@
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,W,H);
 
-    // bỏ các điểm "chưa có tín hiệu"
     const pts = records
       .map(r => ({t:new Date(r.receivedAt), v:num(r[cfg.key])}))
       .filter(p => p.v !== null && RULES[cfg.key](p.v).level !== 'none');
@@ -260,12 +254,12 @@
     ctx.textAlign = 'right';
     ctx.fillText(pts[pts.length-1].t.toLocaleTimeString('vi-VN'), W-padR, H-6);
 
-    // đường
+    // đường dữ liệu
     ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2; ctx.beginPath();
     pts.forEach((p,i) => i ? ctx.lineTo(x(i), y(p.v)) : ctx.moveTo(x(i), y(p.v)));
     ctx.stroke();
 
-    // điểm (đỏ nếu bất thường)
+    // điểm đo (đỏ nếu bất thường)
     pts.forEach((p,i) => {
       const bad = RULES[cfg.key](p.v).level === 'bad';
       ctx.fillStyle = bad ? '#ef4444' : '#22d3ee';
@@ -283,10 +277,10 @@
     const box = document.getElementById('assessBox');
     box.style.display = 'block';
     let cls, status, summary;
-    if (ev.severe){ cls='bad'; status='🚨 NGUY HIỂM'; summary='Có chỉ số vượt ngưỡng nghiêm trọng, cần kiểm tra/liên hệ y tế ngay.'; }
-    else if (ev.bad){ cls='bad'; status='⚠️ CẦN CHÚ Ý'; summary='Có chỉ số bất thường, nên theo dõi sát và đo lại.'; }
-    else if (ev.allBodyNone){ cls='none'; status='⚪ CHƯA CÓ TÍN HIỆU ĐO'; summary='Chưa đo được nhịp tim, SpO2, nhiệt độ cơ thể. Hãy đặt ngón tay/cảm biến đúng vị trí.'; }
-    else { cls='ok'; status='✅ ỔN ĐỊNH'; summary='Các chỉ số đo được đều trong ngưỡng bình thường.'; }
+    if (ev.severe){ cls='bad'; status='🚨 NGUY HIỂM'; summary='Có chỉ số vượt ngưỡng nghiêm trọng, cần kiểm tra ngay.'; }
+    else if (ev.bad){ cls='bad'; status='⚠️ CẦN CHÚ Ý'; summary='Có chỉ số bất thường so với ngưỡng cấu hình.'; }
+    else if (ev.allBodyNone){ cls='none'; status='⚪ CHƯA CÓ TÍN HIỆU ĐO'; summary='Chưa đo được nhịp tim, SpO2, nhiệt độ cơ thể. Hãy đặt tay đúng vị trí.'; }
+    else { cls='ok'; status='✅ ỔN ĐỊNH'; summary='Các chỉ số đo được đều trong ngưỡng an toàn.'; }
     box.className = 'assess ' + cls;
 
     const items = KEYS.map(k => {
@@ -317,7 +311,7 @@
 
   function renderTable(records){
     const tbody = document.getElementById('logBody');
-    const rows = records.slice().reverse().slice(0, MAX_TABLE_ROWS); // mới nhất trước
+    const rows = records.slice().reverse().slice(0, MAX_TABLE_ROWS);
     tbody.innerHTML = rows.map(r => {
       const ev = evalRecord(r);
       const cell = (k, unit) => {
@@ -356,12 +350,10 @@
       empty.style.display = 'none';
       document.getElementById('tblWrap').style.display = 'block';
 
-      // sắp xếp cũ → mới
       const sorted = data.slice().sort((a,b) => new Date(a.receivedAt) - new Date(b.receivedAt));
       const latest = sorted[sorted.length-1];
       const ev = evalRecord(latest);
 
-      // trạng thái kết nối
       const ageSec = (Date.now() - new Date(latest.receivedAt)) / 1000;
       const offline = ageSec > OFFLINE_SEC;
       badge.textContent = data.length + ' bản ghi · ' + (offline ? '⚠ MẤT TÍN HIỆU ' + Math.round(ageSec) + 's' : '● trực tuyến');
