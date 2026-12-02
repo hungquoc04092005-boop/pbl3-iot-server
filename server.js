@@ -11,12 +11,10 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // ---------------- CẤU HÌNH KẾT NỐI MYSQL AIVEN ----------------
-const DB_HOST = process.env.DB_HOST || "mysql-69ce77a-pbl3.c.aivencloud.com";
-const DB_PORT = process.env.DB_PORT || 26065;
+const DB_HOST = process.env.DB_HOST || "pbl3-hungquoc0492005-1972.b.aivencloud.com";
+const DB_PORT = process.env.DB_PORT || 12850;
 const DB_USER = process.env.DB_USER || "avnadmin";
-
-// >>> THAY MẬT KHẨU CỦA ĐẠI CA VÀO ĐÂY <<<
-const DB_PASSWORD = process.env.DB_PASSWORD || "AVNS_gDxfA3H7NGinJk-ec41";
+const DB_PASSWORD = process.env.DB_PASSWORD || "";
 const DB_NAME = process.env.DB_NAME || "defaultdb";
 // -------------------------------------------------------------
 
