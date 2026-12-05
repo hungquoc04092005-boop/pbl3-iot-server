@@ -4,376 +4,276 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard - Nhóm 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
-  :root{
-    --bg:#0f172a; --card:#111827; --card2:#1f2937; --text:#e5e7eb;
-    --muted:#9ca3af; --accent:#22d3ee; --bad:#ef4444; --ok:#22c55e;
-  }
-  *{box-sizing:border-box;}
-  body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);padding:24px 16px 60px;}
-  .wrap{max-width:1000px;margin:0 auto;}
-
-  header{max-width:1000px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;}
-  .header-left{flex:1;}
-  .header-right{background:var(--card);padding:16px 20px;border-radius:12px;border:1px solid var(--card2);min-width:250px;}
-  .header-right strong{color:var(--accent);display:block;margin-bottom:8px;font-size:15px;text-transform:uppercase;letter-spacing:.5px;}
-  .header-right .member{margin:6px 0 0 0;font-size:13px;color:var(--muted);display:flex;align-items:center;}
-  .header-right .member::before{content:"•";color:var(--accent);margin-right:8px;}
-  @media (max-width:768px){header{flex-direction:column;}.header-right{width:100%;}}
-  header h1{font-size:22px;margin:0 0 8px;line-height:1.4;}
-  .badge{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--card2);color:var(--accent);font-size:12px;margin-top:6px;}
-
-  /* Đánh giá tổng quan */
-  .assess{background:var(--card);border:1px solid var(--card2);border-radius:12px;padding:16px 20px;margin-bottom:16px;}
-  .assess.bad{border-color:var(--bad);}
-  .assess.ok{border-color:var(--ok);}
-  .assess h2{margin:0 0 6px;font-size:16px;}
-  .assess .status{font-weight:700;font-size:18px;}
-  .assess.bad .status{color:var(--bad);}
-  .assess.ok .status{color:var(--ok);}
-  .assess.none .status{color:var(--muted);}
-  .assess ul{margin:8px 0 0;padding-left:20px;font-size:13px;color:var(--text);}
-  .assess li{margin:3px 0;}
-  .assess li.bad{color:var(--bad);font-weight:600;}
-  .assess li.none{color:var(--muted);}
-
-  /* Thẻ chỉ số mới nhất */
-  .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px;}
-  @media (max-width:768px){.cards{grid-template-columns:repeat(2,1fr);}}
-  .mcard{background:var(--card);border:1px solid var(--card2);border-radius:12px;padding:12px;}
-  .mcard .lbl{font-size:12px;color:var(--muted);}
-  .mcard .val{font-size:22px;font-weight:700;margin:4px 0;}
-  .mcard .sub{font-size:11px;color:var(--muted);}
-  .mcard.bad{border-color:var(--bad);}
-  .mcard.bad .val,.mcard.bad .tag{color:var(--bad);}
-  .mcard .tag{font-size:12px;font-weight:600;color:var(--ok);}
-  .mcard.none .val,.mcard.none .tag{color:var(--muted);}
-
-  /* Bảng */
-  .tbl-scroll{overflow:auto;max-height:340px;border-radius:12px;background:var(--card);margin-bottom:16px;border:1px solid var(--card2);}
-  table{width:100%;border-collapse:collapse;background:var(--card);}
-  th,td{padding:10px 12px;text-align:left;font-size:13px;border-bottom:1px solid #1f2937;white-space:nowrap;}
-  th{color:var(--muted);font-weight:600;background:var(--card2);position:sticky;top:0;z-index:1;}
-  tr:hover td{background:#161f30;}
-  td.abn{color:var(--bad);font-weight:700;}
-  td.nosig{color:var(--muted);}
-  tr.rowbad td:first-child{border-left:3px solid var(--bad);}
-  .alert-cell{color:var(--bad);font-weight:700;}
-  .normal-cell{color:var(--ok);}
-  .none-cell{color:var(--muted);}
-  .empty{margin:40px auto;text-align:center;color:var(--muted);}
-
-  /* Đồ thị */
-  .charts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px;}
-  @media (max-width:768px){.charts{grid-template-columns:1fr;}}
-  .chart-box{background:var(--card);border:1px solid var(--card2);border-radius:12px;padding:12px;}
-  .chart-box h3{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600;}
-  .chart-box canvas{width:100%;height:180px;display:block;}
-  .legend{font-size:11px;color:var(--muted);margin-top:4px;}
-  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px;vertical-align:middle;}
-
-  .note{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6;}
+:root{--bg:#e9f5f8;--panel:#fff;--ink:#0d2b38;--mut:#58798a;--line:#d0e4ea;--teal:#0aa5b0;--tealbg:#e0f6f8;--ok:#12a150;--okbg:#e6f7ee;--bad:#e5484d;--badbg:#fdeceb;--none:#8aa3ae;--nonebg:#eef3f5}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Be Vietnam Pro','Segoe UI',system-ui,sans-serif;color:var(--ink);padding:0 16px 56px;
+background:radial-gradient(circle at 1px 1px,#b9d8e0 1px,transparent 1.5px) 0 0/24px 24px,linear-gradient(180deg,#d6f0f4 0,var(--bg) 320px)}
+.wrap,header{max-width:1080px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0 18px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:48px;height:48px;border-radius:14px;background:var(--teal);display:grid;place-items:center;flex:none}
+h1{font-size:21px;line-height:1.35;margin:0}
+.badge{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--mut)}
+.team{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 18px;min-width:230px;font-size:13px;color:var(--mut)}
+.team b{display:block;color:var(--teal);margin-bottom:4px;font-size:14px}
+.team div+div{margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px rgba(10,120,140,.08)}
+/* đánh giá */
+.assess{padding:16px 20px;margin-bottom:14px;display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:8px 24px;align-items:center}
+.assess .st{font-size:19px;font-weight:700}
+.assess.ok{border-color:var(--ok);background:linear-gradient(90deg,var(--okbg),#fff 60%)}.assess.ok .st{color:var(--ok)}
+.assess.bad{border-color:var(--bad);background:linear-gradient(90deg,var(--badbg),#fff 60%)}.assess.bad .st{color:var(--bad)}
+.assess.none .st{color:var(--mut)}
+.assess .sum{font-size:13px;margin-top:3px;color:var(--mut)}
+.assess ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 16px;font-size:12.5px}
+.assess li.bad{color:var(--bad);font-weight:600}.assess li.none{color:var(--none)}
+.assess small{color:var(--mut);font-weight:400}
+/* monitor nhịp tim */
+.monitor{display:grid;grid-template-columns:1fr 250px;overflow:hidden;margin-bottom:14px}
+.mon-l{padding:14px 14px 12px;border-right:1px solid var(--line);min-width:0}
+.mon-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;color:var(--mut)}
+.mon-h b{color:var(--ink);font-size:14px}
+canvas{width:100%;height:230px;display:block;border-radius:10px;border:1px solid #f1c9cb}
+.mon-r{padding:18px 20px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#f4fcfd,#fff)}
+.mon-r .lbl{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.heart{width:22px;height:22px;fill:var(--bad);animation:beat var(--beat,1s) ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.28)}28%{transform:scale(.97)}}
+.mon-r.off .heart{animation:none;fill:var(--none)}
+.hr{font-size:76px;font-weight:700;line-height:1;margin:8px 0 2px;font-variant-numeric:tabular-nums;color:var(--ok)}
+.hr.bad{color:var(--bad)}.hr.none{color:var(--none)}
+.hr small{font-size:16px;font-weight:500;color:var(--mut);margin-left:6px}
+.tag{display:inline-block;align-self:flex-start;margin-top:8px;padding:3px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--okbg);color:var(--ok)}
+.tag.bad{background:var(--badbg);color:var(--bad)}.tag.none{background:var(--nonebg);color:var(--none)}
+.ref{font-size:12px;color:var(--mut);margin-top:10px}
+/* thẻ chỉ số */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.mcard{padding:14px 16px;border-top:4px solid var(--ok)}
+.mcard.bad{border-top-color:var(--bad)}.mcard.none{border-top-color:var(--none)}
+.mcard .top{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.mcard svg{width:20px;height:20px;fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mcard .val{font-size:30px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.mcard .val small{font-size:13px;font-weight:500;color:var(--mut)}
+.mcard.bad .val{color:var(--bad)}.mcard.none .val{color:var(--none)}
+.mcard .tg{font-size:12.5px;font-weight:600;color:var(--ok)}
+.mcard.bad .tg{color:var(--bad)}.mcard.none .tg{color:var(--none)}
+.mcard .sub{font-size:11.5px;color:var(--mut);margin-top:2px}
+/* bảng */
+.tbl-scroll{overflow:auto;max-height:340px;margin-bottom:14px}
+.tbl-title{padding:12px 16px;font-weight:600;font-size:14px;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 14px;text-align:left;font-size:13px;border-bottom:1px solid #e6f0f3;white-space:nowrap}
+th{color:var(--mut);font-weight:600;background:#f3fafb;position:sticky;top:0}
+tr:hover td{background:#f6fbfc}
+td.abn{color:var(--bad);font-weight:700}td.nosig{color:var(--none)}
+tr.rowbad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.alert-cell{color:var(--bad);font-weight:700}.normal-cell{color:var(--ok)}.none-cell{color:var(--none)}
+.empty{margin:14px 0;padding:18px;text-align:center;color:var(--mut)}
+.note{font-size:12px;color:var(--mut);line-height:1.7}
+@media(max-width:820px){header{flex-direction:column;align-items:stretch}.assess,.monitor{grid-template-columns:1fr}.mon-l{border-right:0;border-bottom:1px solid var(--line)}.cards{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z"/></symbol></defs></svg>
 <header>
-  <div class="header-left">
-    <h1>Hệ thống theo dõi sức khỏe cho người già, bệnh nhân từ xa</h1>
-    <span class="badge" id="countBadge">Đang tải...</span>
+  <div class="brand">
+    <div class="logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-6 4 12 3-9 2 3h5"/></svg></div>
+    <div><h1>Hệ thống theo dõi sức khỏe cho người già, bệnh nhân từ xa</h1><span class="badge" id="countBadge">Đang tải...</span></div>
   </div>
-  <div class="header-right">
-    <strong>Nhóm 6</strong>
-    <div class="member">Phạm Quốc Hưng</div>
-    <div class="member">Trần Anh Phong</div>
-    <div class="member">Trần Anh Phú</div>
-    <div class="member">Ngô Văn Quốc Thịnh</div>
-  </div>
+  <div class="team"><b>Nhóm 6</b><div>Phạm Quốc Hưng</div><div>Trần Anh Phong</div><div>Trần Anh Phú</div><div>Ngô Văn Quốc Thịnh</div></div>
 </header>
 
 <div class="wrap">
-  <div id="assessBox" class="assess" style="display:none;"></div>
-  <div class="cards" id="cards" style="display:none;"></div>
+  <div id="assessBox" class="panel assess" style="display:none"></div>
 
-  <!-- BẢNG -->
-  <div class="tbl-scroll" id="tblWrap">
-    <table id="logTable">
-      <thead>
-        <tr>
-          <th>Thời gian nhận</th>
-          <th>Nhịp tim</th>
-          <th>SpO2</th>
-          <th>Nhiệt độ cơ thể</th>
-          <th>Nhiệt độ phòng</th>
-          <th>Độ ẩm</th>
-          <th>Đánh giá</th>
-        </tr>
-      </thead>
-      <tbody id="logBody"></tbody>
-    </table>
-  </div>
-  <div class="empty" id="emptyMsg" style="display:none;">Chưa nhận được dữ liệu nào từ ESP32.</div>
-
-  <!-- ĐỒ THỊ -->
-  <div class="charts" id="charts" style="display:none;">
-    <div class="chart-box"><h3>Nhịp tim (bpm)</h3><canvas id="cHR"></canvas></div>
-    <div class="chart-box"><h3>SpO2 (%)</h3><canvas id="cSpO2"></canvas></div>
-    <div class="chart-box"><h3>Nhiệt độ cơ thể (°C)</h3><canvas id="cBody"></canvas></div>
-    <div class="chart-box"><h3>Nhiệt độ phòng (°C)</h3><canvas id="cRoom"></canvas></div>
-    <div class="chart-box"><h3>Độ ẩm (%)</h3><canvas id="cHum"></canvas>
-      <div class="legend"><i style="background:#22d3ee"></i>Bình thường<i style="background:#ef4444"></i>Bất thường<i style="background:rgba(34,197,94,.25);border-radius:2px"></i>Vùng chuẩn</div>
+  <div class="panel monitor">
+    <div class="mon-l">
+      <div class="mon-h"><b>Điện tim mô phỏng theo nhịp đo (PPG)</b><span id="monState">Chờ dữ liệu</span></div>
+      <canvas id="ecg" aria-label="Sóng nhịp tim kiểu máy monitor"></canvas>
+    </div>
+    <div class="mon-r off" id="monR">
+      <div class="lbl"><svg class="heart" viewBox="0 0 24 24"><use href="#i-heart"/></svg>Nhịp tim</div>
+      <div class="hr none" id="hrVal">--<small>bpm</small></div>
+      <span class="tag none" id="hrTag">Chưa có tín hiệu</span>
+      <div class="ref">Ngưỡng chuẩn: 60–120 bpm</div>
     </div>
   </div>
 
-  <div class="note">
-    <b>Ngưỡng tham chiếu cấu hình:</b>
-    Nhịp tim 60–120 bpm · SpO2 ≥ 92% ·
-    Nhiệt độ cơ thể 34.0–37.5 °C ·
-    Nhiệt độ phòng 20–32 °C · Độ ẩm 30–80%.
-    Giá trị 0 của nhịp tim/SpO2/nhiệt độ cơ thể được hiểu là chưa có tín hiệu đo.
+  <div class="cards" id="cards" style="display:none"></div>
+
+  <div class="panel tbl-wrap" id="tblWrap">
+    <div class="tbl-title">Nhật ký dữ liệu từ ESP32</div>
+    <div class="tbl-scroll"><table id="logTable"><thead><tr>
+      <th>Thời gian nhận</th><th>Nhịp tim</th><th>SpO2</th><th>Nhiệt độ cơ thể</th><th>Nhiệt độ phòng</th><th>Độ ẩm</th><th>Đánh giá</th>
+    </tr></thead><tbody id="logBody"></tbody></table></div>
   </div>
+  <div class="panel empty" id="emptyMsg" style="display:none">Chưa nhận được dữ liệu nào từ ESP32.</div>
+
+  <div class="note"><b>Ngưỡng tham chiếu cấu hình:</b> Nhịp tim 60–120 bpm · SpO2 ≥ 92% · Nhiệt độ cơ thể 34.0–37.5 °C · Nhiệt độ phòng 20–32 °C · Độ ẩm 30–80%. Giá trị 0 của nhịp tim/SpO2/nhiệt độ cơ thể được hiểu là chưa có tín hiệu đo. Sóng điện tim chỉ là hình minh họa đồng bộ theo nhịp đo bằng PPG, không phải tín hiệu điện tim thật.</div>
 </div>
 
 <script>
-  // ===== Cấu hình =====
-  const MAX_CHART_POINTS = 40;   // số điểm tối đa trên đồ thị
-  const MAX_TABLE_ROWS = 100;    // số dòng tối đa trong bảng
-  const REFRESH_MS = 3000;       // web tự làm mới mỗi 3s
-  const OFFLINE_SEC = 30;        // quá 30s không có dữ liệu mới => mất tín hiệu
+const MAX_TABLE_ROWS = 100, REFRESH_MS = 3000, OFFLINE_SEC = 30;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // level: 'ok' | 'bad' | 'none'
-  const RULES = {
-    heartRate(v){
-      if (v == null || v === 0) return {level:'none', text:'Chưa có tín hiệu'};
-      if (v < 60)   return {level:'bad', text:'Nhịp tim chậm'};
-      if (v <= 120) return {level:'ok',  text:'Bình thường'};
-      return {level:'bad', severe:true, text:'Nhịp tim nhanh'};
-    },
-    spo2(v){
-      if (v == null || v === 0) return {level:'none', text:'Chưa có tín hiệu'};
-      if (v >= 92) return {level:'ok', text:'Bình thường'};
-      if (v >= 88) return {level:'bad', text:'SpO2 thấp'};
-      return {level:'bad', severe:true, text:'SpO2 nguy hiểm'};
-    },
-    bodyTemp(v){
-      if (v == null || v === 0) return {level:'none', text:'Chưa có tín hiệu'};
-      if (v < 34.0) return {level:'bad', severe:true, text:'Nhiệt độ cơ thể thấp'};
-      if (v <= 37.5) return {level:'ok',  text:'Bình thường'};
-      if (v <= 38.5) return {level:'bad', text:'Sốt nhẹ'};
-      return {level:'bad', severe:true, text:'Sốt cao'};
-    },
-    roomTemp(v){
-      if (v == null) return {level:'none', text:'Không có dữ liệu'};
-      if (v < 20.0) return {level:'bad', text:'Phòng quá lạnh'};
-      if (v > 32.0) return {level:'bad', text:'Phòng quá nóng'};
-      return {level:'ok', text:'Bình thường'};
-    },
-    humidity(v){
-      if (v == null) return {level:'none', text:'Không có dữ liệu'};
-      if (v < 30.0) return {level:'bad', text:'Phòng quá khô'};
-      if (v > 80.0) return {level:'bad', text:'Phòng quá ẩm'};
-      return {level:'ok', text:'Bình thường'};
+const RULES = {
+  heartRate(v){ if(v==null||v===0) return {level:'none',text:'Chưa có tín hiệu'};
+    if(v<60) return {level:'bad',text:'Nhịp tim chậm'}; if(v<=120) return {level:'ok',text:'Bình thường'};
+    return {level:'bad',severe:true,text:'Nhịp tim nhanh'}; },
+  spo2(v){ if(v==null||v===0) return {level:'none',text:'Chưa có tín hiệu'};
+    if(v>=92) return {level:'ok',text:'Bình thường'}; if(v>=88) return {level:'bad',text:'SpO2 thấp'};
+    return {level:'bad',severe:true,text:'SpO2 nguy hiểm'}; },
+  bodyTemp(v){ if(v==null||v===0) return {level:'none',text:'Chưa có tín hiệu'};
+    if(v<34) return {level:'bad',severe:true,text:'Nhiệt độ cơ thể thấp'}; if(v<=37.5) return {level:'ok',text:'Bình thường'};
+    if(v<=38.5) return {level:'bad',text:'Sốt nhẹ'}; return {level:'bad',severe:true,text:'Sốt cao'}; },
+  roomTemp(v){ if(v==null) return {level:'none',text:'Không có dữ liệu'};
+    if(v<20) return {level:'bad',text:'Phòng quá lạnh'}; if(v>32) return {level:'bad',text:'Phòng quá nóng'};
+    return {level:'ok',text:'Bình thường'}; },
+  humidity(v){ if(v==null) return {level:'none',text:'Không có dữ liệu'};
+    if(v<30) return {level:'bad',text:'Phòng quá khô'}; if(v>80) return {level:'bad',text:'Phòng quá ẩm'};
+    return {level:'ok',text:'Bình thường'}; }
+};
+const META = {
+  heartRate:{label:'Nhịp tim',unit:'bpm',ref:'60–120'}, spo2:{label:'SpO2',unit:'%',ref:'≥ 92'},
+  bodyTemp:{label:'Nhiệt độ cơ thể',unit:'°C',ref:'34.0–37.5'}, roomTemp:{label:'Nhiệt độ phòng',unit:'°C',ref:'20–32'},
+  humidity:{label:'Độ ẩm',unit:'%',ref:'30–80'}
+};
+const ICONS = {
+  spo2:'<path d="M12 3s-6 7-6 11a6 6 0 0012 0c0-4-6-11-6-11z"/>',
+  bodyTemp:'<path d="M10 4a2 2 0 014 0v9.2a4 4 0 11-4 0z"/>',
+  roomTemp:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/>',
+  humidity:'<path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/>'
+};
+const num = v => (v==null||v===''||isNaN(Number(v))) ? null : Number(v);
+const KEYS = Object.keys(RULES), BODY_KEYS = ['heartRate','spo2','bodyTemp'], CARD_KEYS = ['spo2','bodyTemp','roomTemp','humidity'];
+const cls = e => e.level==='bad' ? 'bad' : (e.level==='none' ? 'none' : '');
+
+function evalRecord(r){
+  const res = {}; KEYS.forEach(k => res[k] = RULES[k](num(r[k])));
+  const issues = KEYS.filter(k => res[k].level==='bad');
+  return {res, issues, severe: issues.some(k => res[k].severe),
+          allBodyNone: BODY_KEYS.every(k => res[k].level==='none'), bad: issues.length>0 || !!r.alert};
+}
+const showVal = (r,k,ev) => (ev.res[k].level==='none' || num(r[k])===null) ? '--' : num(r[k]);
+
+/* ===== Monitor điện tim (quét trái -> phải, xóa sóng cũ phía trước đầu quét) ===== */
+const SPEED = 90, GAP = 18;               // px/giây, khoảng xóa (px)
+const ecg = {cv:document.getElementById('ecg'), W:0, H:0, buf:null, head:0, acc:0, t:0, beatT:0, hr:0, live:false, last:0};
+ecg.ctx = ecg.cv.getContext('2d');
+function ecgSize(){
+  const d = devicePixelRatio || 1; ecg.W = ecg.cv.clientWidth; ecg.H = ecg.cv.clientHeight;
+  ecg.cv.width = ecg.W*d; ecg.cv.height = ecg.H*d; ecg.ctx.setTransform(d,0,0,d,0,0);
+  ecg.buf = new Float32Array(ecg.W).fill(NaN); ecg.head = 0;
+}
+function wave(s){                       // phức bộ P-QRS-T (tổng các đường Gauss), s = giây kể từ đầu nhịp
+  const g = (c,w,a) => a*Math.exp(-((s-c)*(s-c))/(2*w*w));
+  return g(.10,.025,.12)+g(.19,.008,-.13)+g(.21,.010,1)+g(.235,.010,-.25)+g(.40,.045,.28);
+}
+function ecgAdvance(ms){
+  const colMs = 1000/SPEED; ecg.acc += ms;
+  while(ecg.acc >= colMs){
+    ecg.acc -= colMs; ecg.t += colMs;
+    let v = 0;
+    if(ecg.live && ecg.hr > 0){
+      const per = 60000/Math.min(180, Math.max(40, ecg.hr));
+      if(ecg.t - ecg.beatT >= per) ecg.beatT = ecg.t;
+      v = wave((ecg.t - ecg.beatT)/1000/Math.min(1, per/650));
     }
-  };
-
-  const META = {
-    heartRate:{label:'Nhịp tim', unit:'bpm', ref:'60–120'},
-    spo2:{label:'SpO2', unit:'%', ref:'≥ 92'},
-    bodyTemp:{label:'Nhiệt độ cơ thể', unit:'°C', ref:'34.0–37.5'},
-    roomTemp:{label:'Nhiệt độ phòng', unit:'°C', ref:'20–32'},
-    humidity:{label:'Độ ẩm', unit:'%', ref:'30–80'}
-  };
-
-  const CHARTS = [
-    {id:'cHR',   key:'heartRate', lo:60,   hi:120},
-    {id:'cSpO2', key:'spo2',      lo:92,   hi:100},
-    {id:'cBody', key:'bodyTemp',  lo:34.0, hi:37.5},
-    {id:'cRoom', key:'roomTemp',  lo:20.0, hi:32.0},
-    {id:'cHum',  key:'humidity',  lo:30.0, hi:80.0}
-  ];
-
-  const num = v => (v === null || v === undefined || v === '' || isNaN(Number(v))) ? null : Number(v);
-  const KEYS = Object.keys(RULES);
-  const BODY_KEYS = ['heartRate','spo2','bodyTemp'];
-
-  function evalRecord(r){
-    const res = {};
-    KEYS.forEach(k => res[k] = RULES[k](num(r[k])));
-    const issues = KEYS.filter(k => res[k].level === 'bad');
-    const severe = issues.some(k => res[k].severe);
-    const allBodyNone = BODY_KEYS.every(k => res[k].level === 'none');
-    return {res, issues, severe, allBodyNone, bad: issues.length > 0 || !!r.alert};
+    v += (Math.random()-.5)*.012;
+    ecg.head = (ecg.head+1) % ecg.W; ecg.buf[ecg.head] = v;
   }
+}
+function ecgDraw(){
+  const {ctx,W,H,buf,head} = ecg; if(!W) return;
+  ctx.fillStyle = '#fffdfd'; ctx.fillRect(0,0,W,H); ctx.lineWidth = 1;
+  for(let x=0;x<=W;x+=10){ ctx.strokeStyle = x%50 ? 'rgba(229,72,77,.10)' : 'rgba(229,72,77,.26)'; ctx.beginPath(); ctx.moveTo(x+.5,0); ctx.lineTo(x+.5,H); ctx.stroke(); }
+  for(let y=0;y<=H;y+=10){ ctx.strokeStyle = y%50 ? 'rgba(229,72,77,.10)' : 'rgba(229,72,77,.26)'; ctx.beginPath(); ctx.moveTo(0,y+.5); ctx.lineTo(W,y+.5); ctx.stroke(); }
+  const base = H*.62, amp = H*.5, Y = v => base - v*amp;
+  ctx.strokeStyle = '#0d2b38'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath();
+  let pen = false;
+  for(let x=0;x<W;x++){
+    const dist = (x-head+W) % W;
+    if(isNaN(buf[x]) || (dist>0 && dist<=GAP)){ pen = false; continue; }
+    pen ? ctx.lineTo(x,Y(buf[x])) : ctx.moveTo(x,Y(buf[x])); pen = true;
+  }
+  ctx.stroke();
+  if(!isNaN(buf[head])){ ctx.fillStyle = '#0aa5b0'; ctx.beginPath(); ctx.arc(head,Y(buf[head]),4,0,Math.PI*2); ctx.fill(); }
+}
+function ecgLoop(ts){ const dt = Math.min(100,(ts-ecg.last)||16); ecg.last = ts; ecgAdvance(dt); ecgDraw(); requestAnimationFrame(ecgLoop); }
+ecgSize(); ecgDraw();
+if(!RM) requestAnimationFrame(ecgLoop);
+addEventListener('resize', () => { ecgSize(); ecgDraw(); });
 
-  // ===== Đồ thị =====
-  function drawChart(cfg, records){
-    const canvas = document.getElementById(cfg.id);
-    const dpr = window.devicePixelRatio || 1;
-    const W = canvas.clientWidth, H = canvas.clientHeight;
-    if (!W || !H) return;
-    canvas.width = W * dpr; canvas.height = H * dpr;
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.clearRect(0,0,W,H);
+/* ===== Hiển thị ===== */
+function renderMonitor(latest, ev, offline){
+  const e = ev.res.heartRate, live = !offline && e.level !== 'none';
+  ecg.live = live; ecg.hr = live ? num(latest.heartRate) : 0;
+  const hv = document.getElementById('hrVal'), tg = document.getElementById('hrTag'), mr = document.getElementById('monR');
+  hv.className = 'hr ' + cls(e); tg.className = 'tag ' + cls(e);
+  hv.innerHTML = (offline ? '--' : showVal(latest,'heartRate',ev)) + '<small>bpm</small>';
+  tg.textContent = offline ? 'Mất tín hiệu' : e.text;
+  mr.classList.toggle('off', !live);
+  if(live) mr.style.setProperty('--beat', (60/Math.min(180,Math.max(40,ecg.hr))).toFixed(2)+'s');
+  document.getElementById('monState').textContent = offline ? 'Mất tín hiệu' : (live ? 'Đang theo dõi' : 'Chưa đặt tay');
+  if(RM){ ecgAdvance(4000); ecgDraw(); }
+}
 
-    const pts = records
-      .map(r => ({t:new Date(r.receivedAt), v:num(r[cfg.key])}))
-      .filter(p => p.v !== null && RULES[cfg.key](p.v).level !== 'none');
+function renderAssessment(latest, ev){
+  const box = document.getElementById('assessBox'); box.style.display = 'grid';
+  let c, st, sum;
+  if(ev.severe){ c='bad'; st='🚨 NGUY HIỂM'; sum='Có chỉ số vượt ngưỡng nghiêm trọng, cần kiểm tra ngay.'; }
+  else if(ev.bad){ c='bad'; st='⚠️ CẦN CHÚ Ý'; sum='Có chỉ số bất thường so với ngưỡng cấu hình.'; }
+  else if(ev.allBodyNone){ c='none'; st='⚪ CHƯA CÓ TÍN HIỆU ĐO'; sum='Chưa đo được nhịp tim, SpO2, nhiệt độ cơ thể. Hãy đặt tay đúng vị trí.'; }
+  else { c='ok'; st='✅ ỔN ĐỊNH'; sum='Các chỉ số đo được đều trong ngưỡng an toàn.'; }
+  box.className = 'panel assess ' + c;
+  const items = KEYS.map(k => `<li class="${cls(ev.res[k])}">${META[k].label}: ${showVal(latest,k,ev)} ${META[k].unit} — ${ev.res[k].text}</li>`).join('');
+  box.innerHTML = `<div><div class="st">${st}</div><div class="sum">${sum}</div><div class="sum"><small>Cập nhật ${new Date(latest.receivedAt).toLocaleString('vi-VN')}</small></div></div><ul>${items}</ul>`;
+}
 
-    ctx.font = '11px Segoe UI, sans-serif';
-    if (pts.length === 0){
-      ctx.fillStyle = '#9ca3af'; ctx.textAlign = 'center';
-      ctx.fillText('Chưa có dữ liệu', W/2, H/2); return;
+function renderCards(latest, ev){
+  const el = document.getElementById('cards'); el.style.display = 'grid';
+  el.innerHTML = CARD_KEYS.map(k => { const e = ev.res[k];
+    return `<div class="panel mcard ${cls(e)}"><div class="top"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${META[k].label}</div>
+      <div class="val">${showVal(latest,k,ev)} <small>${META[k].unit}</small></div><div class="tg">${e.text}</div>
+      <div class="sub">Chuẩn: ${META[k].ref} ${META[k].unit}</div></div>`; }).join('');
+}
+
+function renderTable(records){
+  document.getElementById('logBody').innerHTML = records.slice().reverse().slice(0,MAX_TABLE_ROWS).map(r => {
+    const ev = evalRecord(r);
+    const cell = (k,u) => { const l = ev.res[k].level, v = showVal(r,k,ev);
+      return `<td class="${l==='bad'?'abn':(l==='none'?'nosig':'')}">${v}${v==='--'?'':' '+u}</td>`; };
+    let txt, tc;
+    if(ev.issues.length){ txt = ev.issues.map(k => ev.res[k].text).join('; '); tc = 'alert-cell'; }
+    else if(r.alert){ txt = 'CẢNH BÁO'; tc = 'alert-cell'; }
+    else if(ev.allBodyNone){ txt = 'Chưa có tín hiệu đo'; tc = 'none-cell'; }
+    else { txt = 'Bình thường'; tc = 'normal-cell'; }
+    return `<tr class="${ev.bad?'rowbad':''}"><td>${new Date(r.receivedAt).toLocaleString('vi-VN')}</td>
+      ${cell('heartRate','bpm')}${cell('spo2','%')}${cell('bodyTemp','°C')}${cell('roomTemp','°C')}${cell('humidity','%')}<td class="${tc}">${txt}</td></tr>`;
+  }).join('');
+}
+
+async function loadData(){
+  try {
+    const data = await (await fetch('/api/sensor-data', {cache:'no-store'})).json();
+    const empty = document.getElementById('emptyMsg'), badge = document.getElementById('countBadge');
+    if(data.length === 0){
+      badge.textContent = '0 bản ghi'; document.getElementById('logBody').innerHTML = '';
+      ['assessBox','cards','tblWrap'].forEach(id => document.getElementById(id).style.display = 'none');
+      empty.style.display = 'block'; ecg.live = false; return;
     }
-
-    const padL = 38, padR = 10, padT = 10, padB = 22;
-    const vals = pts.map(p => p.v).concat([cfg.lo, cfg.hi]);
-    let min = Math.min(...vals), max = Math.max(...vals);
-    const span = (max - min) || 1;
-    min -= span * 0.12; max += span * 0.12;
-    const x = i => padL + (pts.length === 1 ? (W-padL-padR)/2 : i * (W-padL-padR) / (pts.length-1));
-    const y = v => padT + (max - v) * (H-padT-padB) / (max - min);
-
-    // vùng chuẩn
-    ctx.fillStyle = 'rgba(34,197,94,.15)';
-    ctx.fillRect(padL, y(cfg.hi), W-padL-padR, y(cfg.lo) - y(cfg.hi));
-    ctx.strokeStyle = 'rgba(34,197,94,.5)'; ctx.setLineDash([4,4]); ctx.lineWidth = 1;
-    [cfg.lo, cfg.hi].forEach(v => { ctx.beginPath(); ctx.moveTo(padL,y(v)); ctx.lineTo(W-padR,y(v)); ctx.stroke(); });
-    ctx.setLineDash([]);
-
-    // lưới + nhãn trục Y
-    ctx.fillStyle = '#9ca3af'; ctx.textAlign = 'right'; ctx.strokeStyle = '#1f2937';
-    for (let i = 0; i <= 4; i++){
-      const v = min + (max-min) * i / 4, yy = y(v);
-      ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(W-padR,yy); ctx.stroke();
-      ctx.fillText(v.toFixed(cfg.key === 'bodyTemp' ? 1 : 0), padL-6, yy+4);
-    }
-
-    // nhãn thời gian đầu/cuối
-    ctx.textAlign = 'left';
-    ctx.fillText(pts[0].t.toLocaleTimeString('vi-VN'), padL, H-6);
-    ctx.textAlign = 'right';
-    ctx.fillText(pts[pts.length-1].t.toLocaleTimeString('vi-VN'), W-padR, H-6);
-
-    // đường dữ liệu
-    ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2; ctx.beginPath();
-    pts.forEach((p,i) => i ? ctx.lineTo(x(i), y(p.v)) : ctx.moveTo(x(i), y(p.v)));
-    ctx.stroke();
-
-    // điểm đo (đỏ nếu bất thường)
-    pts.forEach((p,i) => {
-      const bad = RULES[cfg.key](p.v).level === 'bad';
-      ctx.fillStyle = bad ? '#ef4444' : '#22d3ee';
-      ctx.beginPath(); ctx.arc(x(i), y(p.v), bad ? 4 : 3, 0, Math.PI*2); ctx.fill();
-    });
-  }
-
-  // ===== Hiển thị =====
-  function showVal(r, k, ev){
-    const v = num(r[k]);
-    return (ev.res[k].level === 'none' || v === null) ? '--' : v;
-  }
-
-  function renderAssessment(latest, ev){
-    const box = document.getElementById('assessBox');
-    box.style.display = 'block';
-    let cls, status, summary;
-    if (ev.severe){ cls='bad'; status='🚨 NGUY HIỂM'; summary='Có chỉ số vượt ngưỡng nghiêm trọng, cần kiểm tra ngay.'; }
-    else if (ev.bad){ cls='bad'; status='⚠️ CẦN CHÚ Ý'; summary='Có chỉ số bất thường so với ngưỡng cấu hình.'; }
-    else if (ev.allBodyNone){ cls='none'; status='⚪ CHƯA CÓ TÍN HIỆU ĐO'; summary='Chưa đo được nhịp tim, SpO2, nhiệt độ cơ thể. Hãy đặt tay đúng vị trí.'; }
-    else { cls='ok'; status='✅ ỔN ĐỊNH'; summary='Các chỉ số đo được đều trong ngưỡng an toàn.'; }
-    box.className = 'assess ' + cls;
-
-    const items = KEYS.map(k => {
-      const e = ev.res[k];
-      return `<li class="${e.level === 'bad' ? 'bad' : (e.level === 'none' ? 'none' : '')}">${META[k].label}: ${showVal(latest,k,ev)} ${META[k].unit} — ${e.text}</li>`;
-    }).join('');
-
-    box.innerHTML = `
-      <h2>Đánh giá tình trạng hiện tại <span style="font-weight:400;color:var(--muted);font-size:12px">(${new Date(latest.receivedAt).toLocaleString('vi-VN')})</span></h2>
-      <div class="status">${status}</div>
-      <div style="font-size:13px;margin-top:4px;">${summary}</div>
-      <ul>${items}</ul>`;
-  }
-
-  function renderCards(latest, ev){
-    const el = document.getElementById('cards');
-    el.style.display = 'grid';
-    el.innerHTML = KEYS.map(k => {
-      const e = ev.res[k];
-      return `<div class="mcard ${e.level === 'bad' ? 'bad' : (e.level === 'none' ? 'none' : '')}">
-        <div class="lbl">${META[k].label}</div>
-        <div class="val">${showVal(latest,k,ev)} <span style="font-size:12px;font-weight:400">${META[k].unit}</span></div>
-        <div class="tag">${e.text}</div>
-        <div class="sub">Chuẩn: ${META[k].ref} ${META[k].unit}</div>
-      </div>`;
-    }).join('');
-  }
-
-  function renderTable(records){
-    const tbody = document.getElementById('logBody');
-    const rows = records.slice().reverse().slice(0, MAX_TABLE_ROWS);
-    tbody.innerHTML = rows.map(r => {
-      const ev = evalRecord(r);
-      const cell = (k, unit) => {
-        const lv = ev.res[k].level;
-        const cls = lv === 'bad' ? 'abn' : (lv === 'none' ? 'nosig' : '');
-        const v = showVal(r, k, ev);
-        return `<td class="${cls}">${v}${v === '--' ? '' : ' ' + unit}</td>`;
-      };
-      let txt, tcls;
-      if (ev.issues.length){ txt = ev.issues.map(k => ev.res[k].text).join('; '); tcls = 'alert-cell'; }
-      else if (r.alert){ txt = 'CẢNH BÁO'; tcls = 'alert-cell'; }
-      else if (ev.allBodyNone){ txt = 'Chưa có tín hiệu đo'; tcls = 'none-cell'; }
-      else { txt = 'Bình thường'; tcls = 'normal-cell'; }
-      return `<tr class="${ev.bad ? 'rowbad' : ''}">
-        <td>${new Date(r.receivedAt).toLocaleString('vi-VN')}</td>
-        ${cell('heartRate','bpm')}${cell('spo2','%')}${cell('bodyTemp','°C')}${cell('roomTemp','°C')}${cell('humidity','%')}
-        <td class="${tcls}">${txt}</td>
-      </tr>`;
-    }).join('');
-  }
-
-  async function loadData(){
-    try {
-      const res = await fetch('/api/sensor-data', {cache:'no-store'});
-      const data = await res.json();
-      const empty = document.getElementById('emptyMsg');
-      const badge = document.getElementById('countBadge');
-
-      if (data.length === 0){
-        badge.textContent = '0 bản ghi';
-        document.getElementById('logBody').innerHTML = '';
-        ['assessBox','cards','charts','tblWrap'].forEach(id => document.getElementById(id).style.display = 'none');
-        empty.style.display = 'block';
-        return;
-      }
-      empty.style.display = 'none';
-      document.getElementById('tblWrap').style.display = 'block';
-
-      const sorted = data.slice().sort((a,b) => new Date(a.receivedAt) - new Date(b.receivedAt));
-      const latest = sorted[sorted.length-1];
-      const ev = evalRecord(latest);
-
-      const ageSec = (Date.now() - new Date(latest.receivedAt)) / 1000;
-      const offline = ageSec > OFFLINE_SEC;
-      badge.textContent = data.length + ' bản ghi · ' + (offline ? '⚠ MẤT TÍN HIỆU ' + Math.round(ageSec) + 's' : '● trực tuyến');
-      badge.style.color = offline ? '#ef4444' : '';
-
-      renderAssessment(latest, ev);
-      renderCards(latest, ev);
-      renderTable(sorted);
-
-      document.getElementById('charts').style.display = 'grid';
-      const recent = sorted.slice(-MAX_CHART_POINTS);
-      CHARTS.forEach(c => drawChart(c, recent));
-    } catch (e) {
-      console.error(e);
-    }
-  }
-
-  window.addEventListener('resize', loadData);
-  loadData();
-  setInterval(loadData, REFRESH_MS);
+    empty.style.display = 'none'; document.getElementById('tblWrap').style.display = 'block';
+    const sorted = data.slice().sort((a,b) => new Date(a.receivedAt) - new Date(b.receivedAt));
+    const latest = sorted[sorted.length-1], ev = evalRecord(latest);
+    const ageSec = (Date.now() - new Date(latest.receivedAt)) / 1000, offline = ageSec > OFFLINE_SEC;
+    badge.textContent = data.length + ' bản ghi · ' + (offline ? '⚠ MẤT TÍN HIỆU ' + Math.round(ageSec) + 's' : '● trực tuyến');
+    badge.style.color = offline ? '#e5484d' : '';
+    renderAssessment(latest, ev); renderMonitor(latest, ev, offline); renderCards(latest, ev); renderTable(sorted);
+  } catch(e){ console.error(e); }
+}
+loadData(); setInterval(loadData, REFRESH_MS);
 </script>
 </body>
 </html>
