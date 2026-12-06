@@ -21,15 +21,21 @@ const DB_NAME = process.env.DB_NAME || "defaultdb";
 
 // ---------------- CẤU HÌNH TELEGRAM ----------------
 // Đặt TG_BOT_TOKEN và TG_CHAT_ID trong Environment của Render
-const TG_BOT_TOKEN = process.env.TG_BOT_TOKEN || "";
-const TG_CHAT_ID = process.env.TG_CHAT_ID || "";
+// Tự xóa mọi khoảng trắng / xuống dòng thừa nếu lỡ dán sai
+const TG_BOT_TOKEN = (process.env.TG_BOT_TOKEN || "").replace(/\s+/g, "");
+const TG_CHAT_ID = (process.env.TG_CHAT_ID || "").replace(/\s+/g, "");
 const ALERT_COOLDOWN = 5 * 60 * 1000; // 5 phút giữa 2 lần gửi
 let lastAlertTime = 0;
+let sendingAlert = false;
+
+console.log(
+  `Telegram: do dai token = ${TG_BOT_TOKEN.length} (chuan 46), co dau ":" = ${TG_BOT_TOKEN.includes(":")}, chat id = ${TG_CHAT_ID}`
+);
 
 async function sendTelegram(text) {
   if (!TG_BOT_TOKEN || !TG_CHAT_ID) {
     console.error("Chua cau hinh TG_BOT_TOKEN / TG_CHAT_ID tren Render");
-    return;
+    return false;
   }
   try {
     const res = await fetch(
@@ -42,11 +48,13 @@ async function sendTelegram(text) {
     );
     if (!res.ok) {
       console.error("Telegram loi:", await res.text());
-    } else {
-      console.log("Da gui canh bao Telegram");
+      return false;
     }
+    console.log("Da gui canh bao Telegram");
+    return true;
   } catch (err) {
     console.error("Khong gui duoc Telegram:", err.message);
+    return false;
   }
 }
 
@@ -146,8 +154,8 @@ app.post("/api/sensor-data", async (req, res) => {
     // ---- GỬI CẢNH BÁO TELEGRAM (chống spam 5 phút) ----
     if (alertOn) {
       const now = Date.now();
-      if (now - lastAlertTime > ALERT_COOLDOWN) {
-        lastAlertTime = now;
+      if (!sendingAlert && now - lastAlertTime > ALERT_COOLDOWN) {
+        sendingAlert = true;
         const msg =
           `🚨 CẢNH BÁO SỨC KHỎE!\n` +
           `Lý do: ${reasons.length ? reasons.join("; ") : "ESP32 báo cảnh báo"}\n` +
@@ -157,7 +165,12 @@ app.post("/api/sensor-data", async (req, res) => {
           `🌡️ Nhiệt độ cơ thể: ${b.bodyTemp ?? "N/A"} °C\n` +
           `🏠 Nhiệt độ phòng: ${b.roomTemp ?? "N/A"} °C\n` +
           `💧 Độ ẩm: ${b.humidity ?? "N/A"} %`;
-        sendTelegram(msg); // không await để ESP32 nhận phản hồi nhanh
+        // không await để ESP32 nhận phản hồi nhanh
+        // chỉ bắt đầu tính 5 phút chống spam khi gửi THÀNH CÔNG
+        sendTelegram(msg).then((ok) => {
+          if (ok) lastAlertTime = Date.now();
+          sendingAlert = false;
+        });
       }
     }
 
