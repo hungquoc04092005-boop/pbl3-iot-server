@@ -1,5 +1,6 @@
 /*
   Server HTTP nhận dữ liệu cảm biến từ ESP32 (Cloud Deploy + Aiven MySQL)
+  + Gửi cảnh báo qua Telegram (có chống spam)
 */
 
 const express = require("express");
@@ -16,6 +17,43 @@ const DB_PORT = process.env.DB_PORT || 12850;
 const DB_USER = process.env.DB_USER || "avnadmin";
 const DB_PASSWORD = process.env.DB_PASSWORD || "";
 const DB_NAME = process.env.DB_NAME || "defaultdb";
+// -------------------------------------------------------------
+
+// ---------------- CẤU HÌNH TELEGRAM ----------------
+// Đặt TG_BOT_TOKEN và TG_CHAT_ID trong Environment của Render
+const TG_BOT_TOKEN = process.env.TG_BOT_TOKEN || "";
+const TG_CHAT_ID = process.env.TG_CHAT_ID || "";
+const ALERT_COOLDOWN = 5 * 60 * 1000; // 5 phút giữa 2 lần gửi
+let lastAlertTime = 0;
+
+async function sendTelegram(text) {
+  if (!TG_BOT_TOKEN || !TG_CHAT_ID) {
+    console.error("Chua cau hinh TG_BOT_TOKEN / TG_CHAT_ID tren Render");
+    return;
+  }
+  try {
+    const res = await fetch(
+      `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: TG_CHAT_ID, text }),
+      }
+    );
+    if (!res.ok) {
+      console.error("Telegram loi:", await res.text());
+    } else {
+      console.log("Da gui canh bao Telegram");
+    }
+  } catch (err) {
+    console.error("Khong gui duoc Telegram:", err.message);
+  }
+}
+
+// ESP32 có thể gửi true / 1 / "true" / "1" đều được tính là cảnh báo
+function isAlert(v) {
+  return v === true || v === 1 || v === "true" || v === "1";
+}
 // -------------------------------------------------------------
 
 app.use(cors());
@@ -62,6 +100,7 @@ async function initDB() {
 // ---------- API: ESP32 gửi dữ liệu tới đây (POST) ----------
 app.post("/api/sensor-data", async (req, res) => {
   const b = req.body || {};
+  const alertOn = isAlert(b.alert);
   try {
     await pool.execute(
       `INSERT INTO sensor_data
@@ -74,7 +113,7 @@ app.post("/api/sensor-data", async (req, res) => {
         b.bodyTemp ?? null,
         b.roomTemp ?? null,
         b.humidity ?? null,
-        b.alert ? 1 : 0,
+        alertOn ? 1 : 0,
       ]
     );
 
@@ -82,6 +121,23 @@ app.post("/api/sensor-data", async (req, res) => {
       `[${new Date().toISOString()}] Da luu vao MySQL Aiven: HR=${b.heartRate}, SpO2=${b.spo2}, ` +
       `BodyTemp=${b.bodyTemp}, RoomTemp=${b.roomTemp}, Humidity=${b.humidity}, Alert=${b.alert}`
     );
+
+    // ---- GỬI CẢNH BÁO TELEGRAM (chống spam 5 phút) ----
+    if (alertOn) {
+      const now = Date.now();
+      if (now - lastAlertTime > ALERT_COOLDOWN) {
+        lastAlertTime = now;
+        const msg =
+          `🚨 CẢNH BÁO SỨC KHỎE!\n` +
+          `Nhóm: ${b.group ?? "N/A"}\n` +
+          `❤️ Nhịp tim: ${b.heartRate ?? "N/A"} bpm\n` +
+          `🩸 SpO2: ${b.spo2 ?? "N/A"} %\n` +
+          `🌡️ Nhiệt độ cơ thể: ${b.bodyTemp ?? "N/A"} °C\n` +
+          `🏠 Nhiệt độ phòng: ${b.roomTemp ?? "N/A"} °C\n` +
+          `💧 Độ ẩm: ${b.humidity ?? "N/A"} %`;
+        sendTelegram(msg); // không await để ESP32 nhận phản hồi nhanh
+      }
+    }
 
     res.json({ status: "ok" });
   } catch (err) {
