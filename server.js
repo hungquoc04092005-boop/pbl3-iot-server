@@ -24,7 +24,7 @@ const DB_NAME = process.env.DB_NAME || "defaultdb";
 // Tự xóa mọi khoảng trắng / xuống dòng thừa nếu lỡ dán sai
 const TG_BOT_TOKEN = (process.env.TG_BOT_TOKEN || "").replace(/\s+/g, "");
 const TG_CHAT_ID = (process.env.TG_CHAT_ID || "").replace(/\s+/g, "");
-const ALERT_COOLDOWN = 5 * 60 * 1000; // 5 phút giữa 2 lần gửi
+const ALERT_COOLDOWN = 1 * 60 * 1000; // 5 phút giữa 2 lần gửi
 let lastAlertTime = 0;
 let sendingAlert = false;
 
