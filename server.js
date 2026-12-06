@@ -54,6 +54,26 @@ async function sendTelegram(text) {
 function isAlert(v) {
   return v === true || v === 1 || v === "true" || v === "1";
 }
+
+// Server tự kiểm tra ngưỡng (giống ngưỡng trên web dashboard)
+// Giá trị 0 / null được coi là mất tín hiệu nên bỏ qua
+function checkThresholds(b) {
+  const hr = Number(b.heartRate);
+  const spo2 = Number(b.spo2);
+  const bt = Number(b.bodyTemp);
+  const rt = Number(b.roomTemp);
+  const hu = Number(b.humidity);
+  const reasons = [];
+
+  if (hr > 0 && (hr < 60 || hr > 120)) reasons.push(`Nhịp tim bất thường (${hr} bpm)`);
+  if (spo2 > 0 && spo2 < 92) reasons.push(`SpO2 thấp (${spo2}%)`);
+  if (bt > 0 && bt < 34) reasons.push(`Nhiệt độ cơ thể thấp (${bt}°C)`);
+  if (bt > 37.5) reasons.push(`Nhiệt độ cơ thể cao (${bt}°C)`);
+  if (rt > 0 && (rt < 20 || rt > 32)) reasons.push(`Nhiệt độ phòng bất thường (${rt}°C)`);
+  if (hu > 0 && (hu < 30 || hu > 80)) reasons.push(`Độ ẩm bất thường (${hu}%)`);
+
+  return reasons;
+}
 // -------------------------------------------------------------
 
 app.use(cors());
@@ -100,7 +120,8 @@ async function initDB() {
 // ---------- API: ESP32 gửi dữ liệu tới đây (POST) ----------
 app.post("/api/sensor-data", async (req, res) => {
   const b = req.body || {};
-  const alertOn = isAlert(b.alert);
+  const reasons = checkThresholds(b);
+  const alertOn = isAlert(b.alert) || reasons.length > 0;
   try {
     await pool.execute(
       `INSERT INTO sensor_data
@@ -129,6 +150,7 @@ app.post("/api/sensor-data", async (req, res) => {
         lastAlertTime = now;
         const msg =
           `🚨 CẢNH BÁO SỨC KHỎE!\n` +
+          `Lý do: ${reasons.length ? reasons.join("; ") : "ESP32 báo cảnh báo"}\n` +
           `Nhóm: ${b.group ?? "N/A"}\n` +
           `❤️ Nhịp tim: ${b.heartRate ?? "N/A"} bpm\n` +
           `🩸 SpO2: ${b.spo2 ?? "N/A"} %\n` +
