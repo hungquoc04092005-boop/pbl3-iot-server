@@ -61,7 +61,7 @@ canvas{width:100%;height:230px;display:block;border-radius:10px;border:1px solid
 .mcard .val small{font-size:13px;font-weight:500;color:var(--mut)}
 .mcard.bad .val{color:var(--bad)}.mcard.none .val{color:var(--none)}
 .mcard .tg{font-size:12.5px;font-weight:600;color:var(--ok)}
-.mcard.bad .tg{color:var(--bad)}.mcard.none .tg{color:var(--none)}
+.mcard.bad .tg{color:var(--bad)}.mcard.none .tg{color:var(--none)}.mcard.info{border-top-color:var(--teal)}.mcard.info .tg{color:var(--mut)}
 .mcard .sub{font-size:11.5px;color:var(--mut);margin-top:2px}
 /* bảng */
 .tbl-scroll{overflow:auto;max-height:340px;margin-bottom:14px}
@@ -115,7 +115,7 @@ tr.rowbad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
   </div>
   <div class="panel empty" id="emptyMsg" style="display:none">Chưa nhận được dữ liệu nào từ ESP32.</div>
 
-  <div class="note"><b>Ngưỡng tham chiếu cấu hình:</b> Nhịp tim 60–120 bpm · SpO2 ≥ 92% · Nhiệt độ cơ thể 34.0–37.5 °C · Nhiệt độ phòng 20–32 °C · Độ ẩm 30–80%. Giá trị 0 của nhịp tim/SpO2/nhiệt độ cơ thể được hiểu là chưa có tín hiệu đo. Sóng điện tim chỉ là hình minh họa đồng bộ theo nhịp đo bằng PPG, không phải tín hiệu điện tim thật.</div>
+  <div class="note">Giá trị 0 của nhịp tim/SpO2/nhiệt độ cơ thể được hiểu là chưa có tín hiệu đo. Sóng điện tim chỉ là hình minh họa đồng bộ theo nhịp đo bằng PPG, không phải tín hiệu điện tim thật.</div>
 </div>
 
 <script>
@@ -132,17 +132,13 @@ const RULES = {
   bodyTemp(v){ if(v==null||v===0) return {level:'none',text:'Chưa có tín hiệu'};
     if(v<34) return {level:'bad',severe:true,text:'Nhiệt độ cơ thể thấp'}; if(v<=37.5) return {level:'ok',text:'Bình thường'};
     if(v<=38.5) return {level:'bad',text:'Sốt nhẹ'}; return {level:'bad',severe:true,text:'Sốt cao'}; },
-  roomTemp(v){ if(v==null) return {level:'none',text:'Không có dữ liệu'};
-    if(v<20) return {level:'bad',text:'Phòng quá lạnh'}; if(v>32) return {level:'bad',text:'Phòng quá nóng'};
-    return {level:'ok',text:'Bình thường'}; },
-  humidity(v){ if(v==null) return {level:'none',text:'Không có dữ liệu'};
-    if(v<30) return {level:'bad',text:'Phòng quá khô'}; if(v>80) return {level:'bad',text:'Phòng quá ẩm'};
-    return {level:'ok',text:'Bình thường'}; }
+  roomTemp(v){ return v==null ? {level:'none',text:'Không có dữ liệu'} : {level:'info',text:'Chỉ theo dõi'}; },
+  humidity(v){ return v==null ? {level:'none',text:'Không có dữ liệu'} : {level:'info',text:'Chỉ theo dõi'}; }
 };
 const META = {
   heartRate:{label:'Nhịp tim',unit:'bpm',ref:'60–120'}, spo2:{label:'SpO2',unit:'%',ref:'≥ 92'},
-  bodyTemp:{label:'Nhiệt độ cơ thể',unit:'°C',ref:'34.0–37.5'}, roomTemp:{label:'Nhiệt độ phòng',unit:'°C',ref:'20–32'},
-  humidity:{label:'Độ ẩm',unit:'%',ref:'30–80'}
+  bodyTemp:{label:'Nhiệt độ cơ thể',unit:'°C',ref:'34.0–37.5'}, roomTemp:{label:'Nhiệt độ phòng',unit:'°C',ref:''},
+  humidity:{label:'Độ ẩm',unit:'%',ref:''}
 };
 const ICONS = {
   spo2:'<path d="M12 3s-6 7-6 11a6 6 0 0012 0c0-4-6-11-6-11z"/>',
@@ -152,13 +148,13 @@ const ICONS = {
 };
 const num = v => (v==null||v===''||isNaN(Number(v))) ? null : Number(v);
 const KEYS = Object.keys(RULES), BODY_KEYS = ['heartRate','spo2','bodyTemp'], CARD_KEYS = ['spo2','bodyTemp','roomTemp','humidity'];
-const cls = e => e.level==='bad' ? 'bad' : (e.level==='none' ? 'none' : '');
+const cls = e => e.level==='bad' ? 'bad' : (e.level==='none' ? 'none' : (e.level==='info' ? 'info' : ''));
 
 function evalRecord(r){
   const res = {}; KEYS.forEach(k => res[k] = RULES[k](num(r[k])));
   const issues = KEYS.filter(k => res[k].level==='bad');
   return {res, issues, severe: issues.some(k => res[k].severe),
-          allBodyNone: BODY_KEYS.every(k => res[k].level==='none'), bad: issues.length>0 || !!r.alert};
+          allBodyNone: BODY_KEYS.every(k => res[k].level==='none'), bad: issues.length>0};
 }
 const showVal = (r,k,ev) => (ev.res[k].level==='none' || num(r[k])===null) ? '--' : num(r[k]);
 
@@ -241,7 +237,7 @@ function renderCards(latest, ev){
   el.innerHTML = CARD_KEYS.map(k => { const e = ev.res[k];
     return `<div class="panel mcard ${cls(e)}"><div class="top"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${META[k].label}</div>
       <div class="val">${showVal(latest,k,ev)} <small>${META[k].unit}</small></div><div class="tg">${e.text}</div>
-      <div class="sub">Chuẩn: ${META[k].ref} ${META[k].unit}</div></div>`; }).join('');
+      ${META[k].ref ? `<div class="sub">Chuẩn: ${META[k].ref} ${META[k].unit}</div>` : ''}</div>`; }).join('');
 }
 
 function renderTable(records){
@@ -251,7 +247,6 @@ function renderTable(records){
       return `<td class="${l==='bad'?'abn':(l==='none'?'nosig':'')}">${v}${v==='--'?'':' '+u}</td>`; };
     let txt, tc;
     if(ev.issues.length){ txt = ev.issues.map(k => ev.res[k].text).join('; '); tc = 'alert-cell'; }
-    else if(r.alert){ txt = 'CẢNH BÁO'; tc = 'alert-cell'; }
     else if(ev.allBodyNone){ txt = 'Chưa có tín hiệu đo'; tc = 'none-cell'; }
     else { txt = 'Bình thường'; tc = 'normal-cell'; }
     return `<tr class="${ev.bad?'rowbad':''}"><td>${new Date(r.receivedAt).toLocaleString('vi-VN')}</td>
