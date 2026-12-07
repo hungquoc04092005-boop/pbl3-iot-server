@@ -24,7 +24,7 @@ const DB_NAME = process.env.DB_NAME || "defaultdb";
 // Tự xóa mọi khoảng trắng / xuống dòng thừa nếu lỡ dán sai
 const TG_BOT_TOKEN = (process.env.TG_BOT_TOKEN || "").replace(/\s+/g, "");
 const TG_CHAT_ID = (process.env.TG_CHAT_ID || "").replace(/\s+/g, "");
-const ALERT_COOLDOWN = 1 * 60 * 1000; // 5 phút giữa 2 lần gửi
+const ALERT_COOLDOWN = 1 * 60 * 1000; // 1 phút giữa 2 lần gửi
 let lastAlertTime = 0;
 let sendingAlert = false;
 
@@ -63,22 +63,19 @@ function isAlert(v) {
   return v === true || v === 1 || v === "true" || v === "1";
 }
 
-// Server tự kiểm tra ngưỡng (giống ngưỡng trên web dashboard)
+// Server tự kiểm tra ngưỡng: chỉ nhịp tim, SpO2 và nhiệt độ cơ thể
+// Nhiệt độ phòng và độ ẩm phòng chỉ hiển thị/lưu, KHÔNG dùng để gửi cảnh báo
 // Giá trị 0 / null được coi là mất tín hiệu nên bỏ qua
 function checkThresholds(b) {
   const hr = Number(b.heartRate);
   const spo2 = Number(b.spo2);
   const bt = Number(b.bodyTemp);
-  const rt = Number(b.roomTemp);
-  const hu = Number(b.humidity);
   const reasons = [];
 
   if (hr > 0 && (hr < 60 || hr > 120)) reasons.push(`Nhịp tim bất thường (${hr} bpm)`);
   if (spo2 > 0 && spo2 < 92) reasons.push(`SpO2 thấp (${spo2}%)`);
   if (bt > 0 && bt < 34) reasons.push(`Nhiệt độ cơ thể thấp (${bt}°C)`);
   if (bt > 37.5) reasons.push(`Nhiệt độ cơ thể cao (${bt}°C)`);
-  if (rt > 0 && (rt < 20 || rt > 32)) reasons.push(`Nhiệt độ phòng bất thường (${rt}°C)`);
-  if (hu > 0 && (hu < 30 || hu > 80)) reasons.push(`Độ ẩm bất thường (${hu}%)`);
 
   return reasons;
 }
@@ -151,7 +148,7 @@ app.post("/api/sensor-data", async (req, res) => {
       `BodyTemp=${b.bodyTemp}, RoomTemp=${b.roomTemp}, Humidity=${b.humidity}, Alert=${b.alert}`
     );
 
-    // ---- GỬI CẢNH BÁO TELEGRAM (chống spam 5 phút) ----
+    // ---- GỬI CẢNH BÁO TELEGRAM (chống spam 1 phút) ----
     if (alertOn) {
       const now = Date.now();
       if (!sendingAlert && now - lastAlertTime > ALERT_COOLDOWN) {
@@ -166,7 +163,7 @@ app.post("/api/sensor-data", async (req, res) => {
           `🏠 Nhiệt độ phòng: ${b.roomTemp ?? "N/A"} °C\n` +
           `💧 Độ ẩm: ${b.humidity ?? "N/A"} %`;
         // không await để ESP32 nhận phản hồi nhanh
-        // chỉ bắt đầu tính 5 phút chống spam khi gửi THÀNH CÔNG
+        // chỉ bắt đầu tính thời gian chống spam khi gửi THÀNH CÔNG
         sendTelegram(msg).then((ok) => {
           if (ok) lastAlertTime = Date.now();
           sendingAlert = false;
